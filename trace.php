@@ -1,0 +1,5 @@
+<?php
+if(!defined('ABSPATH'))exit;
+// Bounded, argument-free traces. No URL queries, SQL text, credentials or absolute paths.
+function wpbb_trace_frames(){ $out=[]; foreach(debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS,32) as $f){$file=str_replace('\\','/',$f['file']??'');if(strpos($file,str_replace('\\','/',ABSPATH))===0)$file=substr($file,strlen(ABSPATH));else $file=basename($file);if(strpos($file,'/wpblackbox/')!==false)continue;$out[]=['file'=>$file,'line'=>$f['line']??0,'call'=>($f['class']??'').($f['type']??'').($f['function']??'')];}return $out;} // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_debug_backtrace -- Intentional diagnostic instrumentation; bounded stack attribution without arguments or scoped PHP error observation.
+function wpbb_file_groups(){ $out=[];foreach(get_included_files() as $f){$f=str_replace('\\','/',$f);$k=preg_match('~/(plugins|themes|mu-plugins)/([^/]+)~',$f,$m)?$m[1].'/'.$m[2]:'core / other';if(!isset($out[$k]))$out[$k]=['files'=>0,'bytes'=>0];$out[$k]['files']++;$out[$k]['bytes']+=(int)@filesize($f);}uasort($out,static function($a,$b){return $b['files']<=>$a['files'];});return $out;}
